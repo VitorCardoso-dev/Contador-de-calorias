@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-50">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prato Cheio — Calorias &amp; Macronutrientes</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        colors: {
+          brand: {
+            50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',
+            500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b'
+          }
+        }
+      }
+    }
+  }
+</script>
+<link rel="stylesheet" href="prato-cheio.css">
+</head>
+<body class="h-full text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
+
+<div id="toastWrap" class="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-9 h-9 bg-brand-600 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-md shadow-brand-600/20">
+          <i class="fa-solid fa-leaf text-sm"></i>
+        </div>
+        <span class="text-xl font-black tracking-tight text-slate-900 hidden sm:inline">Prato Cheio</span>
+      </div>
+      <nav class="hidden md:flex space-x-1 lg:space-x-2 items-center">
+        <button class="tabbtn px-3.5 py-2 rounded-xl font-bold text-xs lg:text-sm transition flex items-center space-x-2" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fa-solid fa-chart-pie"></i><span>Início</span></button>
+        <button class="tabbtn px-3.5 py-2 rounded-xl font-bold text-xs lg:text-sm transition flex items-center space-x-2" data-tab="meals" onclick="switchTab('meals')"><i class="fa-solid fa-utensils"></i><span>Refeições</span></button>
+        <button class="tabbtn px-3.5 py-2 rounded-xl font-bold text-xs lg:text-sm transition flex items-center space-x-2" data-tab="foods" onclick="switchTab('foods')"><i class="fa-solid fa-apple-whole"></i><span>Alimentos</span></button>
+        <button class="tabbtn px-3.5 py-2 rounded-xl font-bold text-xs lg:text-sm transition flex items-center space-x-2" data-tab="history" onclick="switchTab('history')"><i class="fa-solid fa-calendar-days"></i><span>Histórico</span></button>
+      </nav>
+      <div class="flex items-center space-x-2">
+        <button onclick="switchTab('settings')" class="tabbtn flex items-center space-x-2 p-1.5 sm:px-3 sm:py-2 rounded-xl text-slate-600 hover:bg-slate-100 transition border border-slate-200/80" data-tab="settings">
+          <div class="w-7 h-7 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-gear text-xs"></i></div>
+          <span class="text-xs font-bold text-slate-800 hidden sm:inline">Ajustes</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MOBILE BOTTOM NAV ============ -->
+<div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 px-2 py-1 flex justify-around items-center">
+  <button class="tabbtn flex flex-col items-center py-2 px-3 rounded-xl transition" data-tab="dashboard" onclick="switchTab('dashboard')"><i class="fa-solid fa-chart-pie text-lg"></i><span class="text-[10px] mt-0.5">Início</span></button>
+  <button class="tabbtn flex flex-col items-center py-2 px-3 rounded-xl transition" data-tab="meals" onclick="switchTab('meals')"><i class="fa-solid fa-utensils text-lg"></i><span class="text-[10px] mt-0.5">Refeições</span></button>
+  <button class="tabbtn flex flex-col items-center py-2 px-3 rounded-xl transition" data-tab="foods" onclick="switchTab('foods')"><i class="fa-solid fa-apple-whole text-lg"></i><span class="text-[10px] mt-0.5">Alimentos</span></button>
+  <button class="tabbtn flex flex-col items-center py-2 px-3 rounded-xl transition" data-tab="history" onclick="switchTab('history')"><i class="fa-solid fa-calendar-days text-lg"></i><span class="text-[10px] mt-0.5">Histórico</span></button>
+  <button class="tabbtn flex flex-col items-center py-2 px-3 rounded-xl transition" data-tab="settings" onclick="switchTab('settings')"><i class="fa-solid fa-gear text-lg"></i><span class="text-[10px] mt-0.5">Ajustes</span></button>
+</div>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-12">
+
+<!-- ============ DASHBOARD ============ -->
+<div class="view" id="view-dashboard">
+  <div class="border-b border-slate-200/80 pb-6 mb-6">
+    <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight" id="greeting">Olá 👋</h1>
+    <p class="text-xs md:text-sm text-slate-500 font-medium mt-0.5 capitalize" id="topDate">—</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-pop">
+    <!-- Calorie card -->
+    <div class="lg:col-span-2 bg-white p-6 md:p-8 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      <div class="flex justify-between items-center mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Balanço Calórico</span>
+        <span class="text-xs font-extrabold text-brand-700 bg-brand-50 px-3 py-1 rounded-full" id="kcalRemaining">carregando...</span>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-around gap-8 my-2">
+        <div class="relative w-44 h-44 flex items-center justify-center shrink-0">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+            <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path id="kcalRing" class="text-brand-500 transition-all duration-500" stroke-dasharray="0, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+          </svg>
+          <div class="absolute flex flex-col items-center text-center">
+            <span class="text-3xl font-black text-slate-900 tracking-tight" id="kcalConsumed">0</span>
+            <span class="text-xs font-bold text-slate-400 uppercase">kcal</span>
+            <div class="w-8 h-0.5 bg-slate-200 my-1"></div>
+            <span class="text-xs font-bold text-slate-500">Meta: <span id="kcalGoal">0</span></span>
+          </div>
+        </div>
+        <div class="space-y-3 w-full sm:w-auto">
+          <div class="flex items-center space-x-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm"><i class="fa-solid fa-fire text-xs"></i></div>
+            <div>
+              <div class="text-xs text-slate-400 font-bold">Status de hoje</div>
+              <div class="text-sm font-extrabold text-slate-800" id="kcalPct">0%</div>
+            </div>
+          </div>
+          <span class="hidden inline-flex items-center space-x-1.5 bg-amber-50 text-amber-700 text-xs font-extrabold px-3 py-1.5 rounded-full" id="kcalBadge">
+            <i class="fa-solid fa-trophy"></i><span>Meta batida hoje!</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water card -->
+    <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-droplet text-blue-500 mr-1"></i>Água</span>
+        <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full"><span id="waterAmt">0</span> / <span id="waterGoal">0</span> ml</span>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden mb-4">
+        <div class="bg-blue-500 h-2.5 rounded-full transition-all duration-300" id="waterBar" style="width:0%"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 mb-2">
+        <button onclick="addWater(200)" class="py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl transition">+200</button>
+        <button onclick="addWater(500)" class="py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl transition">+500</button>
+        <button onclick="addWater(1000)" class="py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition">+1L</button>
+      </div>
+      <div class="hidden bg-emerald-50 text-emerald-700 text-xs font-extrabold px-3 py-2.5 rounded-xl text-center flex items-center justify-center space-x-1.5" id="waterToast">
+        <i class="fa-solid fa-circle-check"></i><span>Meta de água concluída! Reiniciando...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Macro cards -->
+  <div class="mt-8">
+    <h2 class="text-lg font-extrabold text-slate-900 mb-4">Macronutrientes de hoje</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full uppercase">Proteína</span>
+          <span class="text-xs font-black text-slate-700" id="protPct">0%</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-black text-slate-900"><span id="protC">0</span>g</span>
+          <span class="text-xs text-slate-400 font-bold">Meta: <span id="protG">0</span>g</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden"><div class="bg-rose-500 h-2.5 rounded-full transition-all duration-300" id="protBar" style="width:0%"></div></div>
+      </div>
+      <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full uppercase">Carboidratos</span>
+          <span class="text-xs font-black text-slate-700" id="carbPct">0%</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-black text-slate-900"><span id="carbC">0</span>g</span>
+          <span class="text-xs text-slate-400 font-bold">Meta: <span id="carbG">0</span>g</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden"><div class="bg-amber-500 h-2.5 rounded-full transition-all duration-300" id="carbBar" style="width:0%"></div></div>
+      </div>
+      <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-full uppercase">Gorduras</span>
+          <span class="text-xs font-black text-slate-700" id="fatPct">0%</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-2xl font-black text-slate-900"><span id="fatC">0</span>g</span>
+          <span class="text-xs text-slate-400 font-bold">Meta: <span id="fatG">0</span>g</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden"><div class="bg-purple-500 h-2.5 rounded-full transition-all duration-300" id="fatBar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal mini grid -->
+  <div class="mt-8">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-black text-slate-900 tracking-tight">Refeições de hoje</h2>
+      <span class="text-xs font-bold text-slate-400 hidden sm:inline">Toque para gerenciar</span>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="mealMiniGrid"></div>
+  </div>
+</div>
+
+<!-- ============ REFEIÇÕES ============ -->
+<div class="view hidden" id="view-meals">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Refeições de hoje</h1>
+      <p class="text-xs text-slate-500 font-medium mt-0.5">Gerencie e finalize suas refeições</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 gap-5" id="mealsFullList"></div>
+</div>
+
+<!-- ============ ALIMENTOS ============ -->
+<div class="view hidden" id="view-foods">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">Meus alimentos</h1>
+      <p class="text-xs text-slate-500 font-medium mt-0.5">Base brasileira + seus cadastros</p>
+    </div>
+    <button class="bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs px-4 py-3 rounded-xl transition flex items-center justify-center space-x-1.5 shadow-sm" onclick="openNewFoodModal()">
+      <i class="fa-solid fa-plus text-xs"></i><span>Cadastrar alimento</span>
+    </button>
+  </div>
+  <input class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500 mb-4 shadow-sm" id="foodSearch" placeholder="Buscar alimento..." oninput="renderFoodCatalog()">
+  <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm divide-y divide-slate-100 px-5" id="foodCatalogList"></div>
+</div>
+
+<!-- ============ HISTÓRICO ============ -->
+<div class="view hidden" id="view-history">
+  <div class="mb-6">
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Últimos 7 dias</h1>
+    <p class="text-xs text-slate-500 font-medium mt-0.5">Navegue e consulte o registro dos dias anteriores</p>
+  </div>
+  <div class="space-y-4" id="historyList"></div>
+</div>
+
+<!-- ============ CONFIGURAÇÕES ============ -->
+<div class="view hidden" id="view-settings">
+  <div class="mb-6">
+    <h1 class="text-2xl font-black text-slate-900 tracking-tight">Configurações</h1>
+    <p class="text-xs text-slate-500 font-medium mt-0.5">Seu perfil e metas nutricionais</p>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+      <h3 class="font-extrabold text-slate-900 mb-3">Seu perfil</h3>
+      <div class="divide-y divide-slate-100 text-sm">
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Peso</span><span class="font-bold text-slate-800" id="setPeso">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Altura</span><span class="font-bold text-slate-800" id="setAltura">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Idade</span><span class="font-bold text-slate-800" id="setIdade">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Sexo</span><span class="font-bold text-slate-800" id="setSexo">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Atividade</span><span class="font-bold text-slate-800" id="setAtividade">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Objetivo</span><span class="font-bold text-slate-800" id="setObjetivo">-</span></div>
+      </div>
+    </div>
+    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+      <h3 class="font-extrabold text-slate-900 mb-3">Metas calculadas</h3>
+      <div class="divide-y divide-slate-100 text-sm">
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">TMB</span><span class="font-bold text-slate-800" id="setTMB">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">TMT (gasto total)</span><span class="font-bold text-slate-800" id="setTMT">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Meta calórica</span><span class="font-bold text-slate-800" id="setMetaKcal">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Proteína / dia</span><span class="font-bold text-slate-800" id="setMetaProt">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Carboidrato / dia</span><span class="font-bold text-slate-800" id="setMetaCarb">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Gordura / dia</span><span class="font-bold text-slate-800" id="setMetaFat">-</span></div>
+        <div class="flex justify-between py-2.5"><span class="text-slate-500 font-medium">Água / dia</span><span class="font-bold text-slate-800" id="setMetaAgua">-</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+    <button class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-extrabold text-sm py-3.5 rounded-2xl transition flex items-center justify-center space-x-2" onclick="openOnboarding(true)">
+      <i class="fa-solid fa-arrows-rotate"></i><span>Redefinir metas</span>
+    </button>
+    <button class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-sm py-3.5 rounded-2xl transition flex items-center justify-center space-x-2" onclick="logout()">
+      <i class="fa-solid fa-right-from-bracket"></i><span>Sair do sistema</span>
+    </button>
+  </div>
+</div>
+
+</main>
+
+<!-- ============ MODAL: ONBOARDING ============ -->
+<div class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 overflow-y-auto" id="onboardModal">
+  <div class="bg-white rounded-3xl max-w-xl w-full p-6 md:p-10 shadow-xl border border-slate-200/80 my-8 animate-pop">
+    <div class="text-center mb-8">
+      <div class="w-12 h-12 bg-brand-100 text-brand-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-leaf"></i></div>
+      <h2 class="text-2xl font-black text-slate-900" id="obTitle">Vamos te conhecer</h2>
+      <p class="text-xs md:text-sm text-slate-500 mt-1">Calcularemos suas metas nutricionais automaticamente.</p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <div><label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Peso (kg)</label><input type="number" id="obPeso" placeholder="72" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 font-semibold text-slate-800 focus:outline-none focus:border-brand-500 text-center"></div>
+      <div><label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Altura (cm)</label><input type="number" id="obAltura" placeholder="175" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 font-semibold text-slate-800 focus:outline-none focus:border-brand-500 text-center"></div>
+      <div><label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Idade</label><input type="number" id="obIdade" placeholder="24" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 font-semibold text-slate-800 focus:outline-none focus:border-brand-500 text-center"></div>
+    </div>
+    <div class="mb-4">
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Sexo biológico</label>
+      <select id="obSexo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 font-semibold text-slate-800 focus:outline-none focus:border-brand-500">
+        <option value="m">Masculino</option><option value="f">Feminino</option>
+      </select>
+    </div>
+    <div class="mb-4">
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nível de atividade física</label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="obAtividadePills">
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-50 transition" data-v="1.2">Sedentário</button>
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-50 transition" data-v="1.375">Levemente ativo</button>
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-50 transition" data-v="1.55">Moderadamente ativo</button>
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-50 transition" data-v="1.725">Muito ativo</button>
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-sm text-slate-600 hover:bg-slate-50 transition sm:col-span-2" data-v="1.9">Extremamente ativo</button>
+      </div>
+    </div>
+    <div class="mb-6">
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Qual o seu objetivo?</label>
+      <div class="grid grid-cols-3 gap-2" id="obObjetivoPills">
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition" data-v="cut">Emagrecer</button>
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition" data-v="maint">Manter</button>
+        <button type="button" class="pill p-3 border border-slate-200 rounded-xl font-semibold text-xs text-slate-600 hover:bg-slate-50 transition" data-v="bulk">Ganhar</button>
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-400 text-center leading-tight mb-4">Baseado na fórmula de Mifflin-St Jeor. Os valores gerados são estimativas.</p>
+    <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-black text-base py-4 rounded-2xl shadow-lg shadow-brand-600/30 transition" onclick="saveOnboarding()">Calcular minhas metas</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: NEW/EDIT FOOD ============ -->
+<div class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 overflow-y-auto" id="foodModal">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-xl border border-slate-200/80 my-8 animate-pop">
+    <div class="flex justify-between items-center mb-1">
+      <h2 class="text-xl font-black text-slate-900" id="foodModalTitle">Cadastrar alimento</h2>
+      <button onclick="closeModal('foodModal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <p class="text-xs text-slate-500 mb-5">Informe os macros com base na medida que você tem (embalagem, tabela nutricional...).</p>
+    <div class="mb-3"><label class="block text-xs font-bold text-slate-600 mb-1">Nome do alimento</label><input id="nfNome" placeholder="Ex: Pão de forma integral (marca X)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+    <div class="grid grid-cols-2 gap-3 mb-3">
+      <div><label class="block text-xs font-bold text-slate-600 mb-1">Quantidade base</label><input type="number" id="nfBaseQtd" placeholder="50" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+      <div><label class="block text-xs font-bold text-slate-600 mb-1">Unidade</label>
+        <select id="nfUnidade" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500">
+          <option value="g">Gramas (g)</option><option value="ml">Mililitros (ml)</option><option value="unidade">Unidade</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid grid-cols-4 gap-2 mb-4">
+      <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Kcal</label><input type="number" id="nfKcal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+      <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Prot(g)</label><input type="number" id="nfProt" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+      <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Carb(g)</label><input type="number" id="nfCarb" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+      <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Gord(g)</label><input type="number" id="nfFat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+    </div>
+    <input type="hidden" id="nfEditId">
+    <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-md transition" onclick="saveNewFood()">Salvar alimento</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: FOOD PICKER ============ -->
+<div class="fixed inset-0 bg-slate-900/60 z-[100] hidden items-center justify-center p-4 overflow-y-auto" id="pickerModal">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-xl border border-slate-200/80 my-8 animate-pop">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-black text-slate-900" id="pickerTitle">Adicionar alimento</h2>
+      <button onclick="closeModal('pickerModal')" class="text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <input class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500 mb-3" id="pickerSearch" placeholder="Buscar..." oninput="renderPickerList()">
+    <div class="max-h-64 overflow-y-auto border border-slate-100 rounded-2xl divide-y divide-slate-100 mb-4" id="pickerList"></div>
+    <div class="hidden" id="pickerQtyArea">
+      <div class="mb-3"><label class="block text-xs font-bold text-slate-600 mb-1" id="pickerQtyLabel">Quantidade</label><input type="number" id="pickerQty" placeholder="100" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-500"></div>
+      <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-md transition" onclick="confirmAddFoodToMeal()">Adicionar à refeição</button>
+    </div>
+  </div>
+</div>
+
+<script src="prato-cheio.js"></script>
+</script>
+</body>
+</html>
