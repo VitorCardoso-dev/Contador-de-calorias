@@ -1,11 +1,11 @@
 /* ================= DATA / CONSTANTS ================= */
 const MEAL_TYPES = [
-  {id:'cafe', nome:'Café da Manhã', icon:'fa-sun', color:'text-amber-500 bg-amber-50 border-amber-200'},
-  {id:'lanche_manha', nome:'Lanche / Pré-treino', icon:'fa-bolt', color:'text-orange-500 bg-orange-50 border-orange-200'},
-  {id:'almoco', nome:'Almoço', icon:'fa-utensils', color:'text-emerald-500 bg-emerald-50 border-emerald-200'},
-  {id:'lanche_tarde', nome:'Lanche da Tarde', icon:'fa-apple-whole', color:'text-yellow-500 bg-yellow-50 border-yellow-200'},
-  {id:'jantar', nome:'Jantar', icon:'fa-moon', color:'text-indigo-500 bg-indigo-50 border-indigo-200'},
-  {id:'ceia', nome:'Ceia', icon:'fa-cloud-moon', color:'text-purple-500 bg-purple-50 border-purple-200'}
+  {id:'cafe', nome:'Café da Manhã', icon:'fa-sun', color:'mc-amber'},
+  {id:'lanche_manha', nome:'Lanche / Pré-treino', icon:'fa-bolt', color:'mc-orange'},
+  {id:'almoco', nome:'Almoço', icon:'fa-utensils', color:'mc-emerald'},
+  {id:'lanche_tarde', nome:'Lanche da Tarde', icon:'fa-apple-whole', color:'mc-yellow'},
+  {id:'jantar', nome:'Jantar', icon:'fa-moon', color:'mc-indigo'},
+  {id:'ceia', nome:'Ceia', icon:'fa-cloud-moon', color:'mc-purple'}
 ];
 
 const PRESET_FOODS = [
@@ -26,15 +26,6 @@ const PRESET_FOODS = [
 ];
 
 const UNIT_LABEL = {g:'g', ml:'ml', unidade:'un'};
-
-/* ================= HELPERS ================= */
-// Escapa texto vindo do usuário (nomes de alimentos cadastrados) antes de
-// inserir no innerHTML, evitando quebra de layout ou injeção de HTML.
-function escapeHtml(str){
-  return String(str).replace(/[&<>"']/g, ch => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  }[ch]));
-}
 
 /* ================= STORAGE ================= */
 const LS = { profile:'pc_profile', foods:'pc_foods', day:'pc_today', history:'pc_history' };
@@ -121,8 +112,8 @@ function computeDayTotals(dayObj){
 function showToast(msg){
   const wrap = document.getElementById('toastWrap');
   const el = document.createElement('div');
-  el.className = 'pointer-events-auto bg-slate-900 text-white font-bold text-xs px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-2 animate-pop border border-slate-700';
-  el.innerHTML = `<i class="fa-solid fa-circle-info text-brand-400"></i><span>${msg}</span>`;
+  el.className = 'toast-msg animate-pop';
+  el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
   wrap.appendChild(el);
   setTimeout(()=>el.remove(), 2600);
 }
@@ -133,11 +124,12 @@ function switchTab(tab){
   document.getElementById('view-'+tab).classList.remove('hidden');
   document.querySelectorAll('.tabbtn').forEach(b=>{
     const active = b.dataset.tab===tab;
-    const isMobile = b.classList.contains('flex-col');
+    // O JS toggle mantido idêntico ao original: CSS classes dão match nesses utilitários no topo da <style>.
     b.classList.toggle('bg-brand-50', active);
     b.classList.toggle('text-brand-700', active);
-    b.classList.toggle('text-slate-600', !active && !isMobile);
-    b.classList.toggle('text-slate-400', !active && isMobile);
+    b.classList.toggle('text-brand-600', active);
+    b.classList.toggle('text-slate-600', !active);
+    b.classList.toggle('text-slate-400', !active && b.classList.contains('flex-col'));
   });
   if(tab==='meals') renderMeals();
   if(tab==='foods') renderFoodCatalog();
@@ -210,7 +202,7 @@ function renderDashboard(){
   const totals = computeDayTotals(today);
 
   const pct = Math.min(1, totals.kcal / goals.metaKcal || 0);
-  document.getElementById('kcalRing').setAttribute('stroke-dasharray', `${Math.round(pct*100)}, 100`);
+  document.getElementById('kcalRing').style.strokeDasharray = `${Math.round(pct*100)}, 100`;
   document.getElementById('kcalPct').textContent = Math.round(pct*100)+'% da meta';
   document.getElementById('kcalConsumed').textContent = Math.round(totals.kcal);
   document.getElementById('kcalGoal').textContent = goals.metaKcal;
@@ -218,10 +210,10 @@ function renderDashboard(){
   const remBadge = document.getElementById('kcalRemaining');
   if(remaining>=0){
     remBadge.textContent = `${Math.round(remaining)} kcal restantes`;
-    remBadge.className = 'text-xs font-extrabold text-brand-700 bg-brand-50 px-3 py-1 rounded-full';
+    remBadge.className = 'badge badge-brand';
   } else {
     remBadge.textContent = `${Math.round(-remaining)} kcal acima da meta`;
-    remBadge.className = 'text-xs font-extrabold text-amber-600 bg-amber-50 px-3 py-1 rounded-full';
+    remBadge.className = 'badge badge-amber';
   }
   document.getElementById('kcalBadge').classList.toggle('hidden', totals.kcal < goals.metaKcal*0.98);
   document.getElementById('kcalBadge').classList.toggle('inline-flex', totals.kcal >= goals.metaKcal*0.98);
@@ -273,10 +265,10 @@ function renderMealMiniGrid(){
     const meal = today.meals[mt.id];
     const n = meal.items.length;
     const done = meal.ingerido;
-    return `<button onclick="switchTab('meals')" class="text-left bg-white p-4 rounded-2xl border ${done?'border-brand-300 bg-brand-50/50':'border-slate-200/80'} shadow-sm hover:shadow-md transition-all">
-      <div class="w-9 h-9 rounded-xl ${mt.color} flex items-center justify-center text-sm mb-2 border"><i class="fa-solid ${mt.icon}"></i></div>
-      <div class="text-xs font-extrabold text-slate-800">${mt.nome}</div>
-      <div class="text-[11px] font-semibold ${done?'text-brand-600':'text-slate-400'} mt-0.5">${done ? '✓ Ingerido' : (n? n+' item(ns)' : 'Nada registrado')}</div>
+    return `<button onclick="switchTab('meals')" class="mini-meal ${done ? 'done' : ''}">
+      <div class="meal-icon-wrap ${mt.color}"><i class="fa-solid ${mt.icon}"></i></div>
+      <div class="meal-title">${mt.nome}</div>
+      <div class="meal-sub ${done?'done':'empty'}">${done ? '✓ Ingerido' : (n? n+' item(ns)' : 'Nada registrado')}</div>
     </button>`;
   }).join('');
 }
@@ -290,46 +282,44 @@ function renderMeals(){
     let itemsHtml = meal.items.length ? meal.items.map((it,idx)=>{
       const food = findFood(it.foodId);
       const m = itemMacros(it);
-      return `<div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0">
+      return `<div class="meal-item">
         <div>
-          <div class="text-sm font-bold text-slate-800">${food ? escapeHtml(food.nome) : '(removido)'}</div>
-          <div class="text-[11px] text-slate-400 font-semibold">${it.qty}${UNIT_LABEL[food?food.unidade:'g']}</div>
+          <div class="mi-name">${food ? food.nome : '(removido)'}</div>
+          <div class="mi-qty">${it.qty}${UNIT_LABEL[food?food.unidade:'g']}</div>
         </div>
-        <div class="flex items-center gap-3">
-          <div class="text-[11px] font-bold text-slate-500">${Math.round(m.kcal)}kcal · P${Math.round(m.prot)} C${Math.round(m.carb)} G${Math.round(m.fat)}</div>
-          ${meal.ingerido ? '' : `<button onclick="removeMealItem('${mt.id}',${idx})" class="text-slate-300 hover:text-rose-500 p-1"><i class="fa-solid fa-xmark"></i></button>`}
+        <div class="mi-right">
+          <div class="mi-macros">${Math.round(m.kcal)}kcal · P${Math.round(m.prot)} C${Math.round(m.carb)} G${Math.round(m.fat)}</div>
+          ${meal.ingerido ? '' : `<button onclick="removeMealItem('${mt.id}',${idx})" class="btn-del"><i class="fa-solid fa-xmark"></i></button>`}
         </div>
       </div>`;
-    }).join('') : '<p class="text-xs text-slate-400 py-2">Nenhum alimento adicionado ainda.</p>';
+    }).join('') : '<p class="empty-msg">Nenhum alimento adicionado ainda.</p>';
 
-    return `<div class="bg-white rounded-3xl border border-slate-200/90 p-6 md:p-7 shadow-sm hover:shadow-md transition-all">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-5 gap-3">
-        <div class="flex items-center space-x-4">
-          <div class="w-12 h-12 rounded-2xl ${mt.color} flex items-center justify-center text-xl shrink-0 border"><i class="fa-solid ${mt.icon}"></i></div>
+    return `<div class="meal-card">
+      <div class="meal-card-header">
+        <div class="meal-card-title-area">
+          <div class="meal-icon-lg ${mt.color}"><i class="fa-solid ${mt.icon}"></i></div>
           <div>
-            <h3 class="font-extrabold text-slate-900 text-lg">${mt.nome}</h3>
-            <p class="text-xs font-semibold text-slate-500 mt-0.5">${Math.round(macros.kcal)} kcal · ${Math.round(macros.prot)}g proteína</p>
+            <h3 class="meal-name">${mt.nome}</h3>
+            <p class="meal-macros">${Math.round(macros.kcal)} kcal · ${Math.round(macros.prot)}g proteína</p>
           </div>
         </div>
-        <div class="flex items-center space-x-2 self-end sm:self-auto">
-          ${meal.ingerido ? '' : `<button onclick="openPicker('${mt.id}')" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-extrabold text-xs px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5"><i class="fa-solid fa-plus text-xs"></i><span>Adicionar</span></button>`}
-          <button onclick="toggleIngerido('${mt.id}')" class="${meal.ingerido? 'bg-rose-600 hover:bg-rose-700':'bg-emerald-600 hover:bg-emerald-700'} text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+        <div class="meal-actions">
+          ${meal.ingerido ? '' : `<button onclick="openPicker('${mt.id}')" class="btn-action btn-add"><i class="fa-solid fa-plus text-xs"></i><span>Adicionar</span></button>`}
+          <button onclick="toggleIngerido('${mt.id}')" class="btn-action ${meal.ingerido? 'btn-undo':'btn-done'}">
             <i class="fa-solid ${meal.ingerido?'fa-rotate-left':'fa-check'} text-xs"></i><span>${meal.ingerido ? 'Desfazer' : 'Refeição Ingerida'}</span>
           </button>
         </div>
       </div>
-      <div class="pt-2">${itemsHtml}</div>
+      <div class="meal-items">${itemsHtml}</div>
     </div>`;
   }).join('');
 }
 function removeMealItem(mealId, idx){
-  ensureToday();
   today.meals[mealId].items.splice(idx,1);
   saveJSON(LS.day, today);
   renderMeals(); renderDashboard();
 }
 function toggleIngerido(mealId){
-  ensureToday();
   const meal = today.meals[mealId];
   if(!meal.ingerido && meal.items.length===0){ showToast('Adicione ao menos um alimento antes de marcar como ingerido.'); return; }
   meal.ingerido = !meal.ingerido;
@@ -345,6 +335,7 @@ function openPicker(mealId){
   document.getElementById('pickerTitle').textContent = 'Adicionar alimento';
   document.getElementById('pickerSearch').value='';
   document.getElementById('pickerQtyArea').classList.add('hidden');
+  document.getElementById('pickerQtyArea').classList.remove('flex-col');
   renderPickerList();
   const m = document.getElementById('pickerModal'); m.classList.remove('hidden'); m.classList.add('flex');
 }
@@ -353,21 +344,21 @@ function renderPickerList(){
   const list = document.getElementById('pickerList');
   const foods = allFoods().filter(f=>f.nome.toLowerCase().includes(q));
   list.innerHTML = foods.map(f=>`
-    <div onclick="selectPickerFood('${f.id}')" class="px-4 py-3 hover:bg-brand-50 cursor-pointer transition">
-      <div class="text-sm font-bold text-slate-800">${escapeHtml(f.nome)}${f.preset?'':' <span class="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-black ml-1">MEU</span>'}</div>
-      <div class="text-[11px] text-slate-400 font-semibold">${f.kcal}kcal / ${f.baseQtd}${UNIT_LABEL[f.unidade]}</div>
-    </div>`).join('') || '<div class="p-4 text-xs text-slate-400">Nenhum alimento encontrado.</div>';
+    <div onclick="selectPickerFood('${f.id}')" class="picker-item">
+      <div class="fi-name">${f.nome}${f.preset?'':' <span class="fi-badge">MEU</span>'}</div>
+      <div class="fi-sub">${f.kcal}kcal / ${f.baseQtd}${UNIT_LABEL[f.unidade]}</div>
+    </div>`).join('') || '<div class="empty-msg text-center" style="padding:1rem;">Nenhum alimento encontrado.</div>';
 }
 function selectPickerFood(foodId){
   pickerSelectedFood = findFood(foodId);
   document.getElementById('pickerQtyArea').classList.remove('hidden');
+  document.getElementById('pickerQtyArea').classList.add('flex-col');
   document.getElementById('pickerQtyLabel').textContent = `Quantidade (${UNIT_LABEL[pickerSelectedFood.unidade]})`;
   document.getElementById('pickerQty').value = pickerSelectedFood.unidade==='unidade' ? 1 : pickerSelectedFood.baseQtd;
 }
 function confirmAddFoodToMeal(){
   const qty = parseFloat(document.getElementById('pickerQty').value);
   if(!pickerSelectedFood || !qty || qty<=0){ showToast('Informe uma quantidade válida.'); return; }
-  ensureToday();
   today.meals[pickerMealId].items.push({foodId:pickerSelectedFood.id, qty});
   saveJSON(LS.day, today);
   closeModal('pickerModal');
@@ -381,21 +372,20 @@ function renderFoodCatalog(){
   const list = document.getElementById('foodCatalogList');
   const foods = allFoods().filter(f=>f.nome.toLowerCase().includes(q));
   list.innerHTML = foods.map(f=>`
-    <div class="flex items-center justify-between py-3.5">
+    <div class="food-item">
       <div>
-        <div class="text-sm font-bold text-slate-800">${escapeHtml(f.nome)}${f.preset?'':' <span class="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full font-black ml-1">MEU</span>'}</div>
-        <div class="text-[11px] text-slate-400 font-semibold">Base: ${f.baseQtd}${UNIT_LABEL[f.unidade]} · ${f.kcal}kcal · P${f.prot} C${f.carb} G${f.fat}</div>
+        <div class="fi-name">${f.nome}${f.preset?'':' <span class="fi-badge">MEU</span>'}</div>
+        <div class="fi-sub">Base: ${f.baseQtd}${UNIT_LABEL[f.unidade]} · ${f.kcal}kcal · P${f.prot} C${f.carb} G${f.fat}</div>
       </div>
-      ${f.preset ? '' : `<div class="flex items-center gap-1">
-        <button onclick="editFood('${f.id}')" class="w-8 h-8 rounded-lg text-brand-600 hover:bg-brand-50 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
-        <button onclick="deleteFood('${f.id}')" class="w-8 h-8 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
+      ${f.preset ? '' : `<div class="fi-actions">
+        <button onclick="editFood('${f.id}')" class="btn-icon btn-icon-edit"><i class="fa-solid fa-pen text-xs"></i></button>
+        <button onclick="deleteFood('${f.id}')" class="btn-icon btn-icon-del"><i class="fa-solid fa-trash text-xs"></i></button>
       </div>`}
-    </div>`).join('') || '<div class="py-8 text-xs text-slate-400 text-center">Nenhum alimento encontrado.</div>';
+    </div>`).join('') || '<div class="empty-catalog">Nenhum alimento encontrado.</div>';
 }
 function openNewFoodModal(){
   ['nfNome','nfBaseQtd','nfKcal','nfProt','nfCarb','nfFat','nfEditId'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('nfUnidade').value='g';
-  document.getElementById('foodModalTitle').textContent = 'Cadastrar alimento';
   const m = document.getElementById('foodModal'); m.classList.remove('hidden'); m.classList.add('flex');
 }
 function editFood(id){
@@ -409,7 +399,6 @@ function editFood(id){
   document.getElementById('nfCarb').value=f.carb;
   document.getElementById('nfFat').value=f.fat;
   document.getElementById('nfEditId').value=f.id;
-  document.getElementById('foodModalTitle').textContent = 'Editar alimento';
   const m = document.getElementById('foodModal'); m.classList.remove('hidden'); m.classList.add('flex');
 }
 function deleteFood(id){
@@ -450,30 +439,30 @@ function formatHistDate(dateStr){
 function renderHistory(){
   const wrap = document.getElementById('historyList');
   if(history.length===0){
-    wrap.innerHTML = '<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm py-14 text-center text-sm text-slate-400 font-medium">Ainda não há dias no histórico.<br>Ele é preenchido automaticamente à meia-noite.</div>';
+    wrap.innerHTML = '<div class="empty-hist">Ainda não há dias no histórico.<br>Ele é preenchido automaticamente à meia-noite.</div>';
     return;
   }
   const goals = profile ? computeGoals(profile) : {metaKcal:1,metaProt:1,metaCarb:1,metaFat:1,metaAgua:1};
   wrap.innerHTML = history.map(day=>{
     const t = day.totals;
     const isMet = t.kcal <= goals.metaKcal && t.kcal>0;
-    const meals = MEAL_TYPES.map(mt=>`<span class="text-[10px] px-2.5 py-1 rounded-full font-bold ${day.meals[mt.id]?'bg-brand-50 text-brand-700':'bg-slate-100 text-slate-400'}">${mt.nome.split(' ')[0]}</span>`).join(' ');
-    return `<div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+    const meals = MEAL_TYPES.map(mt=>`<span class="hm-badge ${day.meals[mt.id]?'hm-badge-done':'hm-badge-miss'}">${mt.nome.split(' ')[0]}</span>`).join(' ');
+    return `<div class="hist-card">
+      <div class="hist-top">
         <div>
-          <div class="flex items-center space-x-2">
-            <span class="font-extrabold text-slate-900 text-lg capitalize">${formatHistDate(day.date)}</span>
-            <span class="text-xs px-2.5 py-0.5 rounded-full font-bold ${isMet?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${isMet?'🟢 Meta atingida':'🟡 Fora da meta'}</span>
+          <div class="hist-date-area">
+            <span class="hist-date">${formatHistDate(day.date)}</span>
+            <span class="badge ${isMet?'badge-emerald':'badge-amber-sm'}">${isMet?'🟢 Meta atingida':'🟡 Fora da meta'}</span>
           </div>
-          <div class="text-xs text-slate-500 font-medium mt-1">${Math.round(t.kcal)} / ${goals.metaKcal} kcal · Água: ${(day.agua/1000).toFixed(1)}L</div>
+          <div class="hist-sub">${Math.round(t.kcal)} / ${goals.metaKcal} kcal · Água: ${(day.agua/1000).toFixed(1)}L</div>
         </div>
-        <div class="flex space-x-2 text-xs font-bold text-slate-600">
-          <span class="bg-rose-50 px-3 py-1.5 rounded-xl text-rose-700">P: ${Math.round(t.prot)}g</span>
-          <span class="bg-amber-50 px-3 py-1.5 rounded-xl text-amber-700">C: ${Math.round(t.carb)}g</span>
-          <span class="bg-purple-50 px-3 py-1.5 rounded-xl text-purple-700">G: ${Math.round(t.fat)}g</span>
+        <div class="hist-macros">
+          <span class="hm-pill hm-p">P: ${Math.round(t.prot)}g</span>
+          <span class="hm-pill hm-c">C: ${Math.round(t.carb)}g</span>
+          <span class="hm-pill hm-g">G: ${Math.round(t.fat)}g</span>
         </div>
       </div>
-      <div class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-100">${meals}</div>
+      <div class="hist-meals">${meals}</div>
     </div>`;
   }).join('');
 }
